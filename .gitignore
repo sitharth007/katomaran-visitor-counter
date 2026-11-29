@@ -1,5 +1,11 @@
 __pycache__/
 *.pyc
 .venv/
-models/
+
+# Input videos
+data/
+
+# Generated outputs
 out/
+out_*/
+

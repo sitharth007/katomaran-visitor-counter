@@ -38,6 +38,10 @@ class Detector:
             n = input_size // s
             ys, xs = np.mgrid[0:n, 0:n]
             self.anchors[s] = np.stack([xs.ravel(), ys.ravel()], axis=1).astype(np.float32) + 0.5
+        # Pre-allocated letterbox canvas: padding rows stay 114 permanently; only the
+        # active region is overwritten on each call.  blobFromImage() reads canvas
+        # synchronously and returns a new array, so there is no aliasing hazard.
+        self._canvas = np.full((self.size, self.size, 3), 114, dtype=np.uint8)
 
     def detect(self, frame):
         h, w = frame.shape[:2]
@@ -47,7 +51,7 @@ class Detector:
         resized = cv2.resize(frame, (round(w * scale), round(h * scale)), interpolation=cv2.INTER_AREA)
         rh, rw = resized.shape[:2]
 
-        canvas = np.full((self.size, self.size, 3), 114, np.uint8)
+        canvas = self._canvas
         canvas[:rh, :rw] = resized
         # YOLO models are trained on RGB; swapRB converts the BGR frame.
         blob = cv2.dnn.blobFromImage(canvas, 1 / 255.0, swapRB=True)
