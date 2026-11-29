@@ -21,14 +21,15 @@ class Detection:
 
 
 class Detector:
-    def __init__(self, model_path, input_size, conf, nms_iou=0.45):
+    def __init__(self, model_path, input_size, conf, nms_iou=0.45, sess_options=None):
         if input_size % 32:
             raise ValueError("det_input_size must be a multiple of 32")
         self.model_path = model_path
         self.size = input_size
         self.conf = conf
         self.nms_iou = nms_iou
-        self.session = ort.InferenceSession(self.model_path, providers=["CPUExecutionProvider"])
+        self.session = ort.InferenceSession(self.model_path, sess_options=sess_options,
+                                            providers=["CPUExecutionProvider"])
         self.input_name = self.session.get_inputs()[0].name
         # The exported network has a fixed det_input_size x det_input_size input, so the anchor grids are
         # fixed too and are built once here.
