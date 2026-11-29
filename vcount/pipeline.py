@@ -126,7 +126,7 @@ class Pipeline:
         self.store.flush()
 
 
-PREFETCH_FRAMES = 48  # two seconds of 25 fps video, so a slow detector frame never stalls the decoder
+PREFETCH_FRAMES = 8  # ~0.32 s of 25 fps video (>5x worst decode spike), capping buffered frame RAM
 END = object()
 
 
