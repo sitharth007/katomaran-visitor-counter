@@ -157,7 +157,7 @@ Evaluated on `record_20250620_190324.mp4` (2688×1520, 25.03 fps, 1502 frames, 6
 
 ## Demo Video
 
-`[https://youtu.be/muUTlyCvNtE](Demo video)`
+https://youtu.be/muUTlyCvNtE
 
 ## Model Licences
 
