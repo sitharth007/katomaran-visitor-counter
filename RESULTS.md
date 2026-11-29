@@ -1,4 +1,4 @@
-# Performance Optimization & Benchmark Results
+ # Performance Optimization & Benchmark Results
 
 ## 1. Project Overview and Optimization Objective
 
