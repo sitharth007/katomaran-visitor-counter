@@ -47,6 +47,8 @@ class Pipeline:
         self.tracker = Tracker(cfg["track_max_age_s"])
         self.visits = Visits(cfg["exit_grace_s"])
         self.frame_idx = 0
+        self.det_cycle = 0
+        self.last_track_lost_t = -999.0
         self.log.info("start: %d known faces", len(self.gallery.embs))
 
     def process(self, frame, t):
@@ -54,17 +56,22 @@ class Pipeline:
         if (self.frame_idx - 1) % self.skip:
             return  # detection runs on every `detection_frame_skip`-th frame
 
+        self.det_cycle += 1
         dets = self.detector.detect(frame)
         if not dets:
-            # Nothing found: try the mirror image as well. The detector misses more faces turned to
-            # one side than to the other, and mirroring swaps the sides.
-            dets = unmirror(self.detector.detect(np.ascontiguousarray(frame[:, ::-1])), frame.shape[1])
+            has_active_tracks = bool(self.tracker.tracks)
+            recently_lost = (t - self.last_track_lost_t <= self.tracker.max_age_s)
+            initial_obs = (t <= 10.0)
+            periodic_check = (self.det_cycle % 3 == 0)
+            if has_active_tracks or recently_lost or initial_obs or periodic_check:
+                dets = unmirror(self.detector.detect(np.ascontiguousarray(frame[:, ::-1])), frame.shape[1])
         dets = [d for d in dets if d.size >= self.min_face_px]
         matched, new, removed = self.tracker.update(dets, t)
         for tr in new:
             tr.first_crop = crop_face(frame, tr.det.bbox)
             self.log.info("t=%.2f tracking start track=%d bbox=%s", t, tr.track_id, tr.det.bbox.astype(int).tolist())
         for tr in removed:
+            self.last_track_lost_t = t
             self.log.info("t=%.2f tracking lost track=%d face_id=%s", t, tr.track_id, tr.face_id)
 
         for tr in matched + new:
