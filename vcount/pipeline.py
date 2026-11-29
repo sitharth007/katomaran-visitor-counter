@@ -76,10 +76,12 @@ class Pipeline:
             )
             if ev:
                 self.store.add_event(ev)
-                self.store.save_frame(frame, ev)
+                if self.store.save_frames:
+                    self.store.save_frame(frame, ev)
         for ev in self.visits.expire(t):
             self.store.add_event(ev)
-            self.store.save_frame(frame, ev)
+            if self.store.save_frames:
+                self.store.save_frame(frame, ev)
         self.store.flush()
 
     def _recognise(self, tr, frame, t):

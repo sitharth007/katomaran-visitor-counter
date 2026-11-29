@@ -22,8 +22,9 @@ def now_iso():
 
 
 class Store:
-    def __init__(self, out_dir):
+    def __init__(self, out_dir, save_frames=False):
         self.out = Path(out_dir)
+        self.save_frames = save_frames
         self.out.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(self.out / "visitors.db")
         self.db.executescript(SCHEMA)
@@ -121,6 +122,8 @@ class Store:
         self._handler.close()
 
     def save_frame(self, frame, ev):
+        if not self.save_frames:
+            return
         path = self.out / f"logs/frames/{datetime.now():%Y-%m-%d}/{ev.face_id}_{ev.event}_{ev.video_time_s:.2f}.png"
         path.parent.mkdir(parents=True, exist_ok=True)
         cv2.imwrite(str(path), frame)
